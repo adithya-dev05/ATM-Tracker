@@ -1,47 +1,36 @@
 {
   "atms": {
-    "osm_12345": {
-      "name": " SBI ATM",
-      "bank": "SBI",
-      "address": "Chennai",
+    "atm001": {
+      "name": "SBI ATM - Porur",
+      "bank": "State Bank of India",
+      "address": "Porur, Chennai",
       "latitude": 13.0358,
       "longitude": 80.1572,
       "status": "active"
-    }
-  }
-}
-{
-  "atms": {
-    "osm_12345": {
-      "name": " HDFC ATM",
-      "bank": "hdfc",
-      "address": "Chennai",
-      "latitude": 13.0376,
-      "longitude": 80.1578,
+    },
+    "atm002": {
+      "name": "HDFC ATM - Guindy",
+      "bank": "HDFC Bank",
+      "address": "Guindy, Chennai",
+      "latitude": 13.0067,
+      "longitude": 80.2206,
+      "status": "active"
+    },
+    "atm003": {
+      "name": "ICICI ATM - Velachery",
+      "bank": "ICICI Bank",
+      "address": "Velachery, Chennai",
+      "latitude": 12.9815,
+      "longitude": 80.2180,
+      "status": "active"
+    },
+    "atm004": {
+      "name": "Axis ATM - Anna Nagar",
+      "bank": "Axis Bank",
+      "address": "Anna Nagar, Chennai",
+      "latitude": 13.0850,
+      "longitude": 80.2101,
       "status": "active"
     }
   }
 }
-{
-  "atms": {
-    "osm_12345": {
-      "name": " ICICI ATM",
-      "bank": "icici",
-      "address": "Chennai",
-      "latitude": 13.0367,
-      "longitude": 80.1530,
-      "status": "active"
-    }
-  }
-}
-{
-    "osm_12345": {
-      "name": " Axis ATM",
-      "bank": "Axis",
-      "address": "Chennai",
-      "latitude": 13.0456,
-      "longitude": 80.1568,
-      "status": "active"
-    }
-  }
-  
