@@ -1,0 +1,12 @@
+{
+  "atms": {
+    "osm_12345": {
+      "name": "ATM",
+      "bank": "SBI",
+      "address": "Chennai",
+      "latitude": 13.0358,
+      "longitude": 80.1572,
+      "status": "active"
+    }
+  }
+}
