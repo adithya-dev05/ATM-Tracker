@@ -10,3 +10,39 @@
     }
   }
 }
+{
+  "atms": {
+    "osm_12345": {
+      "name": "ATM",
+      "bank": "hdfc",
+      "address": "Chennai",
+      "latitude": 13.0376,
+      "longitude": 80.1578,
+      "status": "active"
+    }
+  }
+}
+{
+  "atms": {
+    "osm_12345": {
+      "name": "ATM",
+      "bank": "icici",
+      "address": "Chennai",
+      "latitude": 13.0367,
+      "longitude": 80.1530,
+      "status": "active"
+    }
+  }
+}
+{
+  "atms": {
+    "osm_12345": {
+      "name": "ATM",
+      "bank": "Axis",
+      "address": "Chennai",
+      "latitude": 13.0456,
+      "longitude": 80.1568,
+      "status": "active"
+    }
+  }
+}
