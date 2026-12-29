@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
@@ -29,6 +30,7 @@ const firebaseConfig = {
   measurementId: "G-68KF873VEZ"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -45,11 +47,11 @@ let allAtms = {};
 let markers = {};
 let userMarker = null;
 
-// Current location and routing
+// Routing variables
 let currentLocation = null;
 let routingControl = null;
 
-// Map
+// Initialize map
 const map = L.map("map").setView([13.0358, 80.1572], 11);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -81,6 +83,7 @@ function validCoordinates(lat, lng) {
     lng >= -180 && lng <= 180;
 }
 
+// ATM popup
 function popupHtml(atm) {
   return `
     <div class="popup-title">${safeText(atm.name)}</div>
@@ -90,85 +93,42 @@ function popupHtml(atm) {
   `;
 }
 
-// Get directions to selected ATM
-function getDirections(atm) {
-
-  if (!currentLocation) {
-    alert("Please click Locate Me first to detect your current location.");
-    return;
-  }
-
-  if (!window.L.Routing) {
-    alert("Routing library not loaded. Check your index.html.");
-    return;
-  }
-
-  const latitude = Number(atm.latitude);
-  const longitude = Number(atm.longitude);
-
-  if (!validCoordinates(latitude, longitude)) {
-    alert("Invalid ATM coordinates.");
-    return;
-  }
-
-  // Remove previous route
-  if (routingControl) {
-    map.removeControl(routingControl);
-    routingControl = null;
-  }
-
-  const origin = L.latLng(
-    currentLocation.lat,
-    currentLocation.lng
-  );
-
-  const destination = L.latLng(
-    latitude,
-    longitude
-  );
-
-  // Create new route
-  routingControl = L.Routing.control({
-
-    waypoints: [
-      origin,
-      destination
-    ],
-
-    router: L.Routing.osrmv1({
-      serviceUrl: "https://router.project-osrm.org/route/v1"
-    }),
-
-    show: true,
-    addWaypoints: false,
-    draggableWaypoints: false,
-    fitSelectedRoutes: true,
-
-    lineOptions: {
-      styles: [
-        {
-          color: "#16865b",
-          opacity: 0.9,
-          weight: 6
-        }
-      ]
-    },
-
-    createMarker: function () {
-      return null;
-    }
-
-  }).addTo(map);
-}
-
-// Render ATM locations
-function renderAtms() {
-
+// Clear ATM markers
+function clearAtmMarkers() {
   Object.values(markers).forEach(marker => {
     map.removeLayer(marker);
   });
 
   markers = {};
+}
+
+// Render ATM locations
+function renderAtms() {
+
+  // IMPORTANT: Hide all ATMs when logged out
+  if (!currentUser) {
+
+    clearAtmMarkers();
+
+    // Remove previous route
+    if (routingControl) {
+      map.removeControl(routingControl);
+      routingControl = null;
+    }
+
+    $("atm-list").innerHTML = `
+      <div class="empty-state">
+        Please log in to view ATM locations.
+      </div>
+    `;
+
+    $("atm-count").textContent = "Login required";
+
+    return;
+  }
+
+  // Remove old ATM markers before rendering
+  clearAtmMarkers();
 
   const query = $("search").value.trim().toLowerCase();
 
@@ -189,7 +149,7 @@ function renderAtms() {
 
     })
     .sort((a, b) =>
-      (a[1].name || "").localeCompare(a[1].name || "")
+      (a[1].name || "").localeCompare(b[1].name || "")
     );
 
   $("atm-count").textContent =
@@ -198,8 +158,11 @@ function renderAtms() {
   $("atm-list").innerHTML = "";
 
   if (!entries.length) {
-    $("atm-list").innerHTML =
-      '<div class="empty-state">No matching ATMs yet.</div>';
+    $("atm-list").innerHTML = `
+      <div class="empty-state">
+        No matching ATMs found.
+      </div>
+    `;
   }
 
   entries.forEach(([id, atm]) => {
@@ -238,8 +201,11 @@ function renderAtms() {
         ${safeText(atm.address || "Address not provided")}
       </p>
 
-      <button type="button" class="button button-primary directions-btn"
-        style="margin-top:10px">
+      <button
+        type="button"
+        class="button button-primary directions-btn"
+        style="margin-top:10px"
+      >
         Get Directions →
       </button>
     `;
@@ -259,7 +225,7 @@ function renderAtms() {
 
     });
 
-    // Directions button
+    // Get directions button
     card.querySelector(".directions-btn")
       .addEventListener("click", (event) => {
 
@@ -272,6 +238,82 @@ function renderAtms() {
     $("atm-list").appendChild(card);
 
   });
+
+}
+
+// Get directions to selected ATM
+function getDirections(atm) {
+
+  if (!currentUser) {
+    alert("Please log in first.");
+    return;
+  }
+
+  if (!currentLocation) {
+    alert("Please click My location first.");
+    return;
+  }
+
+  if (!window.L.Routing) {
+    alert("Routing library not loaded. Check your index.html.");
+    return;
+  }
+
+  const latitude = Number(atm.latitude);
+  const longitude = Number(atm.longitude);
+
+  if (!validCoordinates(latitude, longitude)) {
+    alert("Invalid ATM coordinates.");
+    return;
+  }
+
+  // Remove previous route
+  if (routingControl) {
+    map.removeControl(routingControl);
+    routingControl = null;
+  }
+
+  const origin = L.latLng(
+    currentLocation.lat,
+    currentLocation.lng
+  );
+
+  const destination = L.latLng(
+    latitude,
+    longitude
+  );
+
+  // Create route
+  routingControl = L.Routing.control({
+
+    waypoints: [
+      origin,
+      destination
+    ],
+
+    router: L.Routing.osrmv1({
+      serviceUrl: "https://router.project-osrm.org/route/v1"
+    }),
+
+    show: true,
+    addWaypoints: false,
+    draggableWaypoints: false,
+    fitSelectedRoutes: true,
+
+    lineOptions: {
+      styles: [{
+        color: "#16865b",
+        opacity: 0.9,
+        weight: 6
+      }]
+    },
+
+    createMarker: function () {
+      return null;
+    }
+
+  }).addTo(map);
+
 }
 
 // Firebase ATM listener
@@ -279,21 +321,27 @@ onValue(atmsRef, snapshot => {
 
   allAtms = snapshot.val() || {};
 
+  // Render only if logged in
   renderAtms();
 
 }, error => {
 
   $("atm-count").textContent = "Database unavailable";
 
-  $("atm-list").innerHTML =
-    `<div class="empty-state">${safeText(error.message)}</div>`;
+  if (currentUser) {
+    $("atm-list").innerHTML = `
+      <div class="empty-state">
+        ${safeText(error.message)}
+      </div>
+    `;
+  }
 
 });
 
-// Search
+// Search ATMs
 $("search").addEventListener("input", renderAtms);
 
-// Switch login/register
+// Switch between login and registration
 $("switch-auth").addEventListener("click", () => {
 
   isRegisterMode = !isRegisterMode;
@@ -323,7 +371,7 @@ $("switch-auth").addEventListener("click", () => {
 
 });
 
-// Authentication form
+// Login and registration
 $("auth-form").addEventListener("submit", async (event) => {
 
   event.preventDefault();
@@ -349,13 +397,21 @@ $("auth-form").addEventListener("submit", async (event) => {
         createdAt: Date.now()
       });
 
-      setMessage("auth-message", "Account created successfully.", false);
+      setMessage(
+        "auth-message",
+        "Account created successfully.",
+        false
+      );
 
     } else {
 
       await signInWithEmailAndPassword(auth, email, password);
 
-      setMessage("auth-message", "Logged in successfully.", false);
+      setMessage(
+        "auth-message",
+        "Logged in successfully.",
+        false
+      );
 
     }
 
@@ -401,7 +457,6 @@ function friendlyAuthError(error) {
 onAuthStateChanged(auth, async user => {
 
   currentUser = user;
-
   isAdmin = false;
 
   if (user) {
@@ -439,7 +494,18 @@ onAuthStateChanged(auth, async user => {
 
     $("admin-panel").classList.add("hidden");
 
+    // Clear ATM markers and route on logout
+    clearAtmMarkers();
+
+    if (routingControl) {
+      map.removeControl(routingControl);
+      routingControl = null;
+    }
+
   }
+
+  // Update ATM display after login or logout
+  renderAtms();
 
 });
 
@@ -458,26 +524,31 @@ $("logout-btn").addEventListener("click", async () => {
 
 });
 
-// Add ATM
+// Admin: Add ATM
 $("atm-form").addEventListener("submit", async event => {
 
   event.preventDefault();
 
   if (!currentUser || !isAdmin) {
 
-    setMessage("atm-message", "Only an admin can add ATM locations.");
+    setMessage(
+      "atm-message",
+      "Only an admin can add ATM locations."
+    );
 
     return;
 
   }
 
   const latitude = Number($("latitude").value);
-
   const longitude = Number($("longitude").value);
 
   if (!validCoordinates(latitude, longitude)) {
 
-    setMessage("atm-message", "Enter valid latitude and longitude values.");
+    setMessage(
+      "atm-message",
+      "Enter valid latitude and longitude values."
+    );
 
     return;
 
@@ -508,7 +579,11 @@ $("atm-form").addEventListener("submit", async event => {
 
     $("atm-form").reset();
 
-    setMessage("atm-message", "ATM saved successfully.", false);
+    setMessage(
+      "atm-message",
+      "ATM saved successfully.",
+      false
+    );
 
     map.setView([latitude, longitude], 15);
 
@@ -520,7 +595,7 @@ $("atm-form").addEventListener("submit", async event => {
 
 });
 
-// Right-click map to get coordinates
+// Right-click map to fill coordinates
 map.on("contextmenu", event => {
 
   $("latitude").value = event.latlng.lat.toFixed(6);
@@ -533,7 +608,7 @@ map.on("contextmenu", event => {
 
 });
 
-// Locate user
+// Detect current user location
 $("locate-btn").addEventListener("click", () => {
 
   if (!navigator.geolocation) {
@@ -547,10 +622,9 @@ $("locate-btn").addEventListener("click", () => {
   navigator.geolocation.getCurrentPosition(position => {
 
     const latitude = position.coords.latitude;
-
     const longitude = position.coords.longitude;
 
-    // Save actual current location for routing
+    // Save current location for routing
     currentLocation = {
       lat: latitude,
       lng: longitude
@@ -564,15 +638,16 @@ $("locate-btn").addEventListener("click", () => {
     }
 
     // Add current location marker
-    userMarker = L.circleMarker([latitude, longitude], {
-
-      radius: 8,
-      color: "#fff",
-      weight: 3,
-      fillColor: "#3978d5",
-      fillOpacity: 1
-
-    }).addTo(map);
+    userMarker = L.circleMarker(
+      [latitude, longitude],
+      {
+        radius: 8,
+        color: "#fff",
+        weight: 3,
+        fillColor: "#3978d5",
+        fillOpacity: 1
+      }
+    ).addTo(map);
 
     userMarker
       .bindPopup("Your actual current location")
