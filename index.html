@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>ATM Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">₹</span><span>ATM<span class="brand-light">Tracker</span></span></a>
+    <div class="account">
+      <span id="account-label" class="account-label">Not signed in</span>
+      <button id="logout-btn" class="button button-quiet hidden">Log out</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="intro">
+        <p class="eyebrow">FIND CASH NEAR YOU</p>
+        <h1>Find an ATM.<br><span>Get there faster.</span></h1>
+        <p class="muted">Explore ATM locations on the map and view their details.</p>
+      </div>
+
+      <section id="auth-panel" class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="auth-title">Welcome back</h2></div>
+          <span class="lock-icon">⌑</span>
+        </div>
+        <form id="auth-form">
+          <label id="name-label" class="hidden" for="name">Your name</label>
+          <input id="name" class="hidden" type="text" autocomplete="name" placeholder="Your name">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required>
+          <button id="auth-submit" class="button button-primary full" type="submit">Log in</button>
+        </form>
+        <p class="switch-auth"><span id="switch-copy">New here?</span> <button id="switch-auth" class="text-button" type="button">Create an account</button></p>
+        <p id="auth-message" class="message" aria-live="polite"></p>
+      </section>
+
+      <section class="search-block">
+        <label for="search">Search ATMs</label>
+        <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search bank or address…"></div>
+        <div class="filter-row"><span id="atm-count">Loading ATMs…</span><button id="locate-btn" class="text-button" type="button">◎ My location</button></div>
+      </section>
+
+      <section id="admin-panel" class="panel admin-panel hidden">
+        <div class="panel-heading"><div><p class="eyebrow">ADMIN TOOLS</p><h2>Add an ATM</h2></div><span class="admin-tag">ADMIN</span></div>
+        <form id="atm-form">
+          <label for="atm-name">ATM name</label><input id="atm-name" required placeholder="e.g. SBI ATM - Porur">
+          <label for="bank">Bank</label><input id="bank" required placeholder="e.g. State Bank of India">
+          <label for="address">Address</label><input id="address" required placeholder="Street, area, city">
+          <div class="two-fields">
+            <div><label for="latitude">Latitude</label><input id="latitude" type="number" step="any" required placeholder="13.03"></div>
+            <div><label for="longitude">Longitude</label><input id="longitude" type="number" step="any" required placeholder="80.15"></div>
+          </div>
+          <label for="status">Status</label><select id="status"><option value="active">Active</option><option value="temporarily_closed">Temporarily closed</option></select>
+          <button class="button button-primary full" type="submit">＋ Save ATM location</button>
+          <p class="form-hint">Tip: right-click the map (or long-press on mobile) to fill the coordinates.</p>
+          <p id="atm-message" class="message" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="results-section">
+        <div class="results-heading"><h2>Nearby ATMs</h2><span class="live-dot">Live data</span></div>
+        <div id="atm-list" class="atm-list"><div class="empty-state">Loading ATM locations…</div></div>
+      </section>
+      <footer>Map data © OpenStreetMap contributors</footer>
+    </aside>
+
+    <section class="map-area" aria-label="ATM map">
+      <div class="map-topline"><span class="map-status"><i></i> Interactive map</span><span class="map-tip">Select a pin to see ATM details</span></div>
+      <div id="map"></div>
+      <div class="map-legend"><span class="legend-pin"></span> ATM location <span class="legend-user"></span> Your location</div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
